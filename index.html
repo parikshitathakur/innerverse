@@ -1,0 +1,466 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>INNERVERSE</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Background Blobs -->
+  <div class="ambient-bg" aria-hidden="true">
+    <div class="blob blob-1"></div>
+    <div class="blob blob-2"></div>
+    <div class="blob blob-3"></div>
+  </div>
+
+  <div class="app-shell">
+    <!-- Top Header -->
+    <header class="top-bar glass-panel">
+      <div class="brand-group">
+        <div class="brand-logo" aria-hidden="true">
+          <svg viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="12" fill="url(#lavGrad)" />
+            <path d="M18 28V11" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+            <ellipse cx="18" cy="9.5" rx="2.2" ry="3.2" fill="white" fill-opacity="0.95"/>
+            <ellipse cx="14.2" cy="14" rx="2.1" ry="2.8" transform="rotate(-28 14.2 14)" fill="white" fill-opacity="0.88"/>
+            <ellipse cx="21.8" cy="14" rx="2.1" ry="2.8" transform="rotate(28 21.8 14)" fill="white" fill-opacity="0.88"/>
+            <ellipse cx="14" cy="19.5" rx="2.1" ry="2.8" transform="rotate(-32 14 19.5)" fill="white" fill-opacity="0.78"/>
+            <ellipse cx="22" cy="19.5" rx="2.1" ry="2.8" transform="rotate(32 22 19.5)" fill="white" fill-opacity="0.78"/>
+            <defs>
+              <linearGradient id="lavGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8D72FF"/>
+                <stop offset="1" stop-color="#C084FC"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">INNERVERSE</h1>
+          <p class="brand-subtitle">Gentle Daily Routine &amp; Rhythm Studio</p>
+        </div>
+      </div>
+
+      <div class="header-center">
+        <div class="day-pills" id="day-pills" role="tablist" aria-label="Select day routine">
+          <!-- Populated by JS -->
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <div class="live-clock-pill" id="live-clock" title="Current local time">
+          <span class="pulse-dot"></span>
+          <span id="clock-time">--:--</span>
+          <span class="clock-sep">&middot;</span>
+          <span id="clock-date">---</span>
+        </div>
+
+        <div class="preset-dropdown-wrap">
+          <select id="template-select" class="pill-select" aria-label="Load a routine template">
+            <option value="">Templates&hellip;</option>
+            <option value="balanced">Balanced Weekday</option>
+            <option value="slow">Slow Lavender Sunday</option>
+            <option value="focus">Deep Focus Flow</option>
+            <option value="clear">Start Blank Day</option>
+          </select>
+        </div>
+
+        <button id="sound-toggle" class="icon-btn" type="button" title="Toggle timer chime" aria-pressed="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 5L6 9H2v6h4l5 4V5z"/>
+            <path class="sound-waves" d="M15.54 8.46a5 5 0 0 1 0 7.07M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+        </button>
+
+        <button id="theme-toggle" class="icon-btn" type="button" title="Switch between Lavender Mist and Twilight Amethyst">
+          <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="4"/>
+            <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/>
+          </svg>
+          <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <!-- Main Dashboard Grid -->
+    <main class="dashboard-grid">
+      <!-- Left Column: Routine Builder & Follow-It Timeline -->
+      <section class="routine-column">
+        <!-- Daily Progress & Rhythm Summary Banner -->
+        <div class="summary-banner glass-panel">
+          <div class="progress-ring-wrap">
+            <svg class="progress-ring" viewBox="0 0 88 88">
+              <circle class="ring-track" cx="44" cy="44" r="36" />
+              <circle class="ring-fill" id="daily-progress-ring" cx="44" cy="44" r="36" />
+            </svg>
+            <div class="ring-label">
+              <span id="progress-percent">0%</span>
+              <small>done</small>
+            </div>
+          </div>
+
+          <div class="summary-stats">
+            <div class="summary-headline">
+              <h2 id="day-heading">Today's Routine</h2>
+              <span class="streak-badge" id="streak-badge" title="Days with completed tasks">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2l2.4 7.4H22l-6.2 4.5 2.4 7.4L12 16.8l-6.2 4.5 2.4-7.4L2 9.4h7.6z"/></svg>
+                <span id="streak-count">1</span> day streak
+              </span>
+            </div>
+            <p class="summary-sub" id="summary-subtext">0 of 0 tasks completed &middot; 0h scheduled</p>
+            <div class="rhythm-badges">
+              <span class="rhythm-chip chip-sleep" id="badge-sleep-window">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                Sleep: <strong id="sleep-summary-text">23:00 &rarr; 07:00 (8h)</strong>
+              </span>
+              <span class="rhythm-chip chip-eat" id="badge-eat-window">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2"/><path d="M7 2v20"/><path d="M21 15V2v0a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3Zm0 0v7"/></svg>
+                Meals: <strong id="eat-summary-text">3 scheduled</strong>
+              </span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Add Task Studio -->
+        <div class="add-task-card glass-panel">
+          <div class="card-header-row">
+            <h3 class="section-title">Add Task to Your Day</h3>
+            <span class="hint-text">Include meals, sleep blocks, or custom habits</span>
+          </div>
+
+          <form id="add-task-form" class="add-task-form">
+            <div class="form-row-main">
+              <input
+                type="text"
+                id="new-title"
+                class="input-field input-title"
+                placeholder="What would you like to add? (e.g. Nourishing Breakfast, Deep Study, Wind Down)"
+                maxlength="90"
+                required
+              />
+              <select id="new-category" class="input-field input-category" aria-label="Task category">
+                <option value="eat">Eat / Meal</option>
+                <option value="sleep">Sleep / Rest</option>
+                <option value="focus" selected>Focus / Work</option>
+                <option value="wellness">Wellness / Move</option>
+                <option value="selfcare">Self-Care</option>
+                <option value="other">Other</option>
+              </select>
+            </div>
+
+            <div class="form-row-meta">
+              <label class="meta-field">
+                <span>Start Time</span>
+                <input type="time" id="new-time" class="input-field" value="09:00" required />
+              </label>
+
+              <label class="meta-field">
+                <span>Duration (min)</span>
+                <input type="number" id="new-duration" class="input-field" min="5" max="720" step="5" value="30" required />
+              </label>
+
+              <label class="meta-field meta-notes">
+                <span>Note (optional)</span>
+                <input type="text" id="new-notes" class="input-field" placeholder="e.g. Warm oatmeal + herbal tea" maxlength="120" />
+              </label>
+
+              <button type="submit" class="btn-primary add-submit-btn">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>
+                Add Task
+              </button>
+            </div>
+          </form>
+
+          <!-- One-tap Eat & Sleep Quick Add Chips -->
+          <div class="quick-chips-section">
+            <span class="quick-chips-label">Quick Eat &amp; Sleep:</span>
+            <div class="quick-chips" id="quick-chips">
+              <button type="button" class="quick-chip chip-eat" data-title="Morning Breakfast" data-cat="eat" data-time="08:00" data-dur="30" data-notes="Balanced protein &amp; warm tea">+ Breakfast</button>
+              <button type="button" class="quick-chip chip-eat" data-title="Mindful Lunch" data-cat="eat" data-time="13:00" data-dur="45" data-notes="Step away from screens">+ Lunch</button>
+              <button type="button" class="quick-chip chip-eat" data-title="Evening Dinner" data-cat="eat" data-time="19:30" data-dur="45" data-notes="Light, nourishing meal">+ Dinner</button>
+              <button type="button" class="quick-chip chip-eat" data-title="Hydration &amp; Snack" data-cat="eat" data-time="16:00" data-dur="15" data-notes="Water + fruit or nuts">+ Snack / Water</button>
+              <button type="button" class="quick-chip chip-sleep" data-title="Wake Up &amp; Sunlight" data-cat="sleep" data-time="07:00" data-dur="20" data-notes="Gentle stretch &amp; morning light">+ Wake Up</button>
+              <button type="button" class="quick-chip chip-sleep" data-title="Power Nap / Quiet Rest" data-cat="sleep" data-time="14:30" data-dur="20" data-notes="Eyes closed, deep breathing">+ Rest / Nap</button>
+              <button type="button" class="quick-chip chip-sleep" data-title="Evening Wind-Down" data-cat="sleep" data-time="22:15" data-dur="45" data-notes="Dim lights, journal, no screens">+ Wind Down</button>
+              <button type="button" class="quick-chip chip-sleep" data-title="Bedtime / Sleep" data-cat="sleep" data-time="23:00" data-dur="480" data-notes="8 hours restful sleep">+ Sleep Time</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- Timeline Controls & Filters -->
+        <div class="timeline-toolbar">
+          <div class="filter-pills" id="filter-pills" role="group" aria-label="Filter tasks by category">
+            <button type="button" class="filter-pill active" data-filter="all">All</button>
+            <button type="button" class="filter-pill" data-filter="eat">Eat</button>
+            <button type="button" class="filter-pill" data-filter="sleep">Sleep</button>
+            <button type="button" class="filter-pill" data-filter="focus">Focus</button>
+            <button type="button" class="filter-pill" data-filter="wellness">Wellness</button>
+            <button type="button" class="filter-pill" data-filter="selfcare">Self-Care</button>
+          </div>
+
+          <div class="rearrange-actions">
+            <button type="button" id="btn-sort-time" class="btn-soft" title="Sort all tasks chronologically by start time">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 6v6l4 2"/><circle cx="12" cy="12" r="9"/></svg>
+              Sort by Time
+            </button>
+            <button type="button" id="btn-cascade-times" class="btn-soft" title="Recalculate start times sequentially in current order starting from wake time">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M4 6h16M4 12h10M4 18h14"/><path d="M18 11v8m0 0l-3-3m3 3l3-3"/></svg>
+              Reflow Times
+            </button>
+            <button type="button" id="btn-uncheck-all" class="btn-soft" title="Reset checkmarks to follow the routine again">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M3 12a9 9 0 1 0 3-6.7L3 8"/><path d="M3 3v5h5"/></svg>
+              Reset Checks
+            </button>
+          </div>
+        </div>
+
+        <!-- Rearrange tip -->
+        <div class="rearrange-tip">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="9" cy="6" r="1"/><circle cx="15" cy="6" r="1"/><circle cx="9" cy="12" r="1"/><circle cx="15" cy="12" r="1"/><circle cx="9" cy="18" r="1"/><circle cx="15" cy="18" r="1"/></svg>
+          <span>Drag any card by its handle or use <strong>&uarr; / &darr;</strong> to rearrange your routine. Click <strong>Edit</strong> or any time pill to change details.</span>
+        </div>
+
+        <!-- Task List -->
+        <div id="routine-list" class="routine-list" aria-live="polite">
+          <!-- Populated by JS -->
+        </div>
+      </section>
+
+      <!-- Right Sidebar: Follow-It Companion -->
+      <aside class="companion-column">
+        <!-- Now & Focus Timer Card -->
+        <section class="companion-card glass-panel focus-card">
+          <div class="card-header-row">
+            <span class="eyebrow">Follow Your Routine</span>
+            <span class="status-pill" id="timer-status-pill">Ready</span>
+          </div>
+
+          <div class="active-task-display">
+            <span class="active-cat-badge" id="active-task-cat">Up Next</span>
+            <h3 id="active-task-title">Select or start a task</h3>
+            <p id="active-task-meta">Click &#9654; on any task to follow along with the timer</p>
+          </div>
+
+          <div class="timer-ring-container">
+            <svg class="timer-svg" viewBox="0 0 160 160">
+              <circle class="timer-track" cx="80" cy="80" r="68" />
+              <circle class="timer-fill" id="focus-timer-ring" cx="80" cy="80" r="68" />
+            </svg>
+            <div class="timer-center-text">
+              <div class="timer-digits" id="timer-display">25:00</div>
+              <div class="timer-sub" id="timer-sublabel">focus block</div>
+            </div>
+          </div>
+
+          <div class="timer-controls">
+            <button type="button" id="timer-start-btn" class="btn-primary">
+              <svg viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+              <span>Start</span>
+            </button>
+            <button type="button" id="timer-plus5-btn" class="btn-soft" title="Add 5 minutes">+5m</button>
+            <button type="button" id="timer-done-btn" class="btn-soft btn-complete-next" title="Mark active task done and jump to next">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>
+              Done &amp; Next
+            </button>
+          </div>
+        </section>
+
+        <!-- Eat & Sleep Rhythm Planner Card -->
+        <section class="companion-card glass-panel rhythm-card">
+          <div class="card-header-row">
+            <div>
+              <span class="eyebrow">Daily Rhythm</span>
+              <h3 class="section-title">Sleep &amp; Eat Anchors</h3>
+            </div>
+            <span class="sleep-total-pill" id="anchor-sleep-hours">8.0h sleep</span>
+          </div>
+
+          <div class="anchor-grid">
+            <label class="anchor-field">
+              <span>Wake Up</span>
+              <input type="time" id="anchor-wake" class="input-field" value="07:00" />
+            </label>
+            <label class="anchor-field">
+              <span>Bedtime</span>
+              <input type="time" id="anchor-sleep" class="input-field" value="23:00" />
+            </label>
+            <label class="anchor-field">
+              <span>Breakfast</span>
+              <input type="time" id="anchor-breakfast" class="input-field" value="08:00" />
+            </label>
+            <label class="anchor-field">
+              <span>Lunch</span>
+              <input type="time" id="anchor-lunch" class="input-field" value="13:00" />
+            </label>
+            <label class="anchor-field">
+              <span>Dinner</span>
+              <input type="time" id="anchor-dinner" class="input-field" value="19:30" />
+            </label>
+            <div class="anchor-action-cell">
+              <button type="button" id="btn-sync-anchors" class="btn-soft btn-full" title="Update or insert Wake, Sleep, and Meal blocks into today's routine">
+                Sync to Routine
+              </button>
+            </div>
+          </div>
+
+          <!-- 24h Rhythm Bar -->
+          <div class="day-bar-wrap">
+            <div class="day-bar-header">
+              <span>24-Hour Balance</span>
+              <span id="balance-summary">Sleep &middot; Eat &middot; Active</span>
+            </div>
+            <div class="day-bar-track" id="day-bar-track" aria-label="24-hour routine balance"></div>
+            <div class="day-bar-legend">
+              <span><i class="dot dot-sleep"></i>Sleep</span>
+              <span><i class="dot dot-eat"></i>Eat</span>
+              <span><i class="dot dot-focus"></i>Focus</span>
+              <span><i class="dot dot-wellness"></i>Wellness</span>
+            </div>
+          </div>
+        </section>
+
+        <!-- How You're Feeling Today Section -->
+        <section class="companion-card glass-panel mood-card" aria-labelledby="feeling-heading">
+          <div class="card-header-row">
+            <div>
+              <span class="eyebrow">Inner Check-In</span>
+              <h3 id="feeling-heading" class="section-title">How You're Feeling Today</h3>
+            </div>
+            <span class="status-pill" id="feeling-summary-badge">Calm</span>
+          </div>
+
+          <div class="mood-pills" id="mood-pills" role="group" aria-label="Select how you are feeling today">
+            <button type="button" class="mood-pill" data-mood="Calm">Calm</button>
+            <button type="button" class="mood-pill" data-mood="Happy">Happy</button>
+            <button type="button" class="mood-pill" data-mood="Energized">Energized</button>
+            <button type="button" class="mood-pill" data-mood="Focused">Focused</button>
+            <button type="button" class="mood-pill" data-mood="Cozy">Cozy</button>
+            <button type="button" class="mood-pill" data-mood="Grateful">Grateful</button>
+            <button type="button" class="mood-pill" data-mood="Tired">Tired</button>
+            <button type="button" class="mood-pill" data-mood="Anxious">Anxious</button>
+            <button type="button" class="mood-pill" data-mood="Overwhelmed">Overwhelmed</button>
+          </div>
+
+          <div class="energy-row">
+            <div class="energy-header">
+              <label for="energy-slider">Energy Level</label>
+              <span id="energy-label" class="energy-value">3 / 5 &middot; Steady</span>
+            </div>
+            <input
+              type="range"
+              id="energy-slider"
+              class="energy-slider"
+              min="1"
+              max="5"
+              step="1"
+              value="3"
+            />
+          </div>
+
+          <div class="feeling-guidance" id="feeling-guidance">
+            <p id="feeling-guidance-text">Steady energy — a great pace for balanced focus, meals, and restful breaks.</p>
+            <button type="button" id="btn-feeling-reset" class="btn-soft btn-xs hidden">+ Add 15m Gentle Reset</button>
+          </div>
+
+          <textarea
+            id="daily-intention"
+            class="input-field intention-box"
+            rows="2"
+            placeholder="Write a quick note about how your mind &amp; body feel today..."
+            maxlength="240"
+          ></textarea>
+
+          <div class="checkin-footer">
+            <button type="button" id="btn-save-checkin" class="btn-soft btn-full">
+              Save Feeling Check-In
+            </button>
+          </div>
+
+          <div class="checkin-history" id="checkin-history"></div>
+        </section>
+      </aside>
+    </main>
+  </div>
+
+  <!-- Edit Task Modal -->
+  <div id="edit-modal" class="modal-backdrop hidden" role="dialog" aria-modal="true" aria-labelledby="edit-modal-title">
+    <div class="modal-card glass-panel">
+      <div class="modal-header">
+        <h3 id="edit-modal-title">Edit Routine Task</h3>
+        <button type="button" id="close-edit-modal" class="icon-btn" aria-label="Close edit modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M18 6L6 18M6 6l12 12"/></svg>
+        </button>
+      </div>
+
+      <form id="edit-task-form" class="modal-form">
+        <input type="hidden" id="edit-id" />
+
+        <label class="modal-field">
+          <span>Task Name</span>
+          <input type="text" id="edit-title" class="input-field" maxlength="90" required />
+        </label>
+
+        <div class="modal-row-2">
+          <label class="modal-field">
+            <span>Category</span>
+            <select id="edit-category" class="input-field">
+              <option value="eat">Eat / Meal</option>
+              <option value="sleep">Sleep / Rest</option>
+              <option value="focus">Focus / Work</option>
+              <option value="wellness">Wellness / Move</option>
+              <option value="selfcare">Self-Care</option>
+              <option value="other">Other</option>
+            </select>
+          </label>
+
+          <label class="modal-field">
+            <span>Start Time</span>
+            <input type="time" id="edit-time" class="input-field" required />
+          </label>
+        </div>
+
+        <div class="modal-row-2">
+          <label class="modal-field">
+            <span>Duration (minutes)</span>
+            <input type="number" id="edit-duration" class="input-field" min="5" max="720" step="5" required />
+          </label>
+
+          <label class="modal-field">
+            <span>Quick Duration Presets</span>
+            <div class="dur-presets">
+              <button type="button" class="dur-chip" data-dur="15">15m</button>
+              <button type="button" class="dur-chip" data-dur="30">30m</button>
+              <button type="button" class="dur-chip" data-dur="45">45m</button>
+              <button type="button" class="dur-chip" data-dur="60">1h</button>
+              <button type="button" class="dur-chip" data-dur="480">8h</button>
+            </div>
+          </label>
+        </div>
+
+        <label class="modal-field">
+          <span>Notes</span>
+          <textarea id="edit-notes" class="input-field" rows="2" maxlength="160" placeholder="Optional details or reminders..."></textarea>
+        </label>
+
+        <div class="modal-footer">
+          <button type="button" id="edit-delete-btn" class="btn-danger-soft">Delete Task</button>
+          <div class="modal-footer-right">
+            <button type="button" id="cancel-edit-btn" class="btn-soft">Cancel</button>
+            <button type="submit" class="btn-primary">Save Changes</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>

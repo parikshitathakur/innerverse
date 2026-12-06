@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=3" />
+  <link rel="stylesheet" href="style.css?v=4" />
 </head>
 <body>
   <!-- Ambient Background Blobs -->
@@ -15,6 +15,66 @@
     <div class="blob blob-1"></div>
     <div class="blob blob-2"></div>
     <div class="blob blob-3"></div>
+  </div>
+
+  <!-- Animated Welcome Sanctuary Overlay -->
+  <div id="welcome-screen" class="welcome-screen" role="dialog" aria-modal="true" aria-labelledby="welcome-title">
+    <div class="welcome-aurora" aria-hidden="true">
+      <div class="aurora-orb aurora-orb-1"></div>
+      <div class="aurora-orb aurora-orb-2"></div>
+      <div class="aurora-orb aurora-orb-3"></div>
+    </div>
+    <div id="welcome-particles" class="welcome-particles" aria-hidden="true"></div>
+
+    <div class="welcome-card glass-panel">
+      <div class="welcome-emblem-wrap" aria-hidden="true">
+        <div class="welcome-halo halo-outer"></div>
+        <div class="welcome-halo halo-inner"></div>
+        <div class="welcome-orbit"></div>
+        <div class="welcome-emblem">
+          <svg width="56" height="56" viewBox="0 0 36 36" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="36" height="36" rx="12" fill="url(#welcomeLavGrad)" />
+            <path d="M18 28V11" stroke="white" stroke-width="1.8" stroke-linecap="round"/>
+            <ellipse cx="18" cy="9.5" rx="2.2" ry="3.2" fill="white" fill-opacity="0.95"/>
+            <ellipse cx="14.2" cy="14" rx="2.1" ry="2.8" transform="rotate(-28 14.2 14)" fill="white" fill-opacity="0.88"/>
+            <ellipse cx="21.8" cy="14" rx="2.1" ry="2.8" transform="rotate(28 21.8 14)" fill="white" fill-opacity="0.88"/>
+            <ellipse cx="14" cy="19.5" rx="2.1" ry="2.8" transform="rotate(-32 14 19.5)" fill="white" fill-opacity="0.78"/>
+            <ellipse cx="22" cy="19.5" rx="2.1" ry="2.8" transform="rotate(32 22 19.5)" fill="white" fill-opacity="0.78"/>
+            <defs>
+              <linearGradient id="welcomeLavGrad" x1="0" y1="0" x2="36" y2="36" gradientUnits="userSpaceOnUse">
+                <stop stop-color="#8D72FF"/>
+                <stop offset="1" stop-color="#C084FC"/>
+              </linearGradient>
+            </defs>
+          </svg>
+        </div>
+      </div>
+
+      <span class="welcome-eyebrow" id="welcome-greeting">Welcome to Your Innerverse</span>
+      <h1 class="welcome-title" id="welcome-title">Breathe In Peace, Step Into Your Rhythm</h1>
+
+      <div class="welcome-note-box">
+        <p class="welcome-note" id="welcome-note-text">
+          Take a slow breath. You don't have to carry the whole week at once &mdash; just one gentle, mindful step today is more than enough.
+        </p>
+        <button type="button" id="welcome-next-note" class="welcome-note-refresh" title="Show another comforting note">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-3-6.7L21 8"/><path d="M21 3v5h-5"/></svg>
+          <span>Another gentle note</span>
+        </button>
+      </div>
+
+      <div class="welcome-breath-pill" aria-live="polite">
+        <span class="breath-dot" aria-hidden="true"></span>
+        <span id="welcome-breath-cue">Breathe in slowly...</span>
+      </div>
+
+      <div class="welcome-actions">
+        <button type="button" id="enter-innerverse-btn" class="btn-primary welcome-enter-btn">
+          <span>Enter Your Innerverse</span>
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 5l7 7-7 7"/></svg>
+        </button>
+      </div>
+    </div>
   </div>
 
   <div class="app-shell">

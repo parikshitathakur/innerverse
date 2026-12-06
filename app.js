@@ -315,6 +315,16 @@
     editDeleteBtn: document.getElementById('edit-delete-btn'),
     toastContainer: document.getElementById('toast-container'),
     emojiRainLayer: document.getElementById('emoji-rain-layer'),
+    appShell: document.querySelector('.app-shell'),
+    // Welcome Screen
+    welcomeScreen: document.getElementById('welcome-screen'),
+    welcomeParticles: document.getElementById('welcome-particles'),
+    welcomeGreeting: document.getElementById('welcome-greeting'),
+    welcomeTitle: document.getElementById('welcome-title'),
+    welcomeNoteText: document.getElementById('welcome-note-text'),
+    welcomeNextNote: document.getElementById('welcome-next-note'),
+    welcomeBreathCue: document.getElementById('welcome-breath-cue'),
+    enterInnerverseBtn: document.getElementById('enter-innerverse-btn'),
   };
 
   function showToast(message) {
@@ -1234,8 +1244,146 @@
   }
 
   // Init
+  const COMFORT_NOTES = [
+    "Take a slow breath. You don't have to carry the whole week at once — just one gentle, mindful step today is more than enough.",
+    "Progress isn't always loud. Quiet consistency, nourishing meals, and real rest are victories worth celebrating too.",
+    "You are allowed to move at a human pace. Even small, unhurried moments move you softly forward.",
+    "Drop your shoulders, unclench your jaw, and begin fresh from right where you are. Today is yours to shape gently.",
+    "Your energy is precious. Protect your peace, honor your body's rhythm, and be kind to yourself as you grow.",
+    "One calm block of focus at a time. You are doing better than you think, and you never have to rush your becoming."
+  ];
+
+  function initWelcomeScreen() {
+    if (!el.welcomeScreen) return;
+    document.body.classList.add('welcome-locked');
+
+    // Time-aware soothing greeting
+    const hr = new Date().getHours();
+    let timeGreeting = 'Gentle Night · Welcome Back';
+    let headline = 'Rest Your Mind, Unwind Gently';
+    if (hr >= 5 && hr < 12) {
+      timeGreeting = 'Good Morning · Welcome to Innerverse';
+      headline = 'Breathe In Calm, Begin Your Day Softly';
+    } else if (hr >= 12 && hr < 17) {
+      timeGreeting = 'Good Afternoon · Welcome to Innerverse';
+      headline = 'Pause, Reset & Move at Your Pace';
+    } else if (hr >= 17 && hr < 21) {
+      timeGreeting = 'Good Evening · Welcome to Innerverse';
+      headline = 'Slow Down & Honor Your Rhythm';
+    }
+    if (el.welcomeGreeting) el.welcomeGreeting.textContent = timeGreeting;
+    if (el.welcomeTitle) el.welcomeTitle.textContent = headline;
+
+    // Pick initial comforting note
+    let noteIdx = Math.floor(Math.random() * COMFORT_NOTES.length);
+    if (el.welcomeNoteText) {
+      el.welcomeNoteText.textContent = COMFORT_NOTES[noteIdx];
+    }
+
+    function showNextNote() {
+      if (!el.welcomeNoteText) return;
+      noteIdx = (noteIdx + 1) % COMFORT_NOTES.length;
+      el.welcomeNoteText.classList.add('is-switching');
+      setTimeout(() => {
+        el.welcomeNoteText.textContent = COMFORT_NOTES[noteIdx];
+        el.welcomeNoteText.classList.remove('is-switching');
+      }, 240);
+    }
+
+    if (el.welcomeNextNote) {
+      el.welcomeNextNote.addEventListener('click', showNextNote);
+    }
+
+    // Spawn floating serene particles
+    if (el.welcomeParticles) {
+      const symbols = ['✨', '🪷', '🫧', '🍃', '💜', '🌸', '✦'];
+      for (let i = 0; i < 20; i++) {
+        const p = document.createElement('span');
+        p.className = 'welcome-particle';
+        p.textContent = symbols[i % symbols.length];
+        p.style.left = `${(3 + Math.random() * 94).toFixed(1)}%`;
+        p.style.fontSize = `${(0.95 + Math.random() * 0.85).toFixed(2)}rem`;
+        p.style.setProperty('--dur', `${(7.5 + Math.random() * 6).toFixed(2)}s`);
+        p.style.setProperty('--del', `${(-Math.random() * 10).toFixed(2)}s`);
+        p.style.setProperty('--sway', `${((Math.random() - 0.5) * 90).toFixed(1)}px`);
+        p.style.setProperty('--spin', `${((Math.random() - 0.5) * 240).toFixed(1)}deg`);
+        el.welcomeParticles.appendChild(p);
+      }
+    }
+
+    // Guided breathing text synced to 10s cycle (4s in -> 2s hold -> 4s out)
+    let breathTimer = null;
+    function updateBreathCue(phaseIdx) {
+      if (!el.welcomeBreathCue) return;
+      const phases = [
+        { text: 'Breathe in slowly...', ms: 4000 },
+        { text: 'Hold gently...', ms: 2000 },
+        { text: 'Breathe out & soften...', ms: 4000 },
+      ];
+      const current = phases[phaseIdx % phases.length];
+      el.welcomeBreathCue.textContent = current.text;
+      breathTimer = setTimeout(() => updateBreathCue((phaseIdx + 1) % phases.length), current.ms);
+    }
+    updateBreathCue(0);
+
+    // Gentle auto-rotation of note every 9s while on welcome screen
+    const noteRotation = setInterval(showNextNote, 9000);
+
+    let dismissed = false;
+    function dismissWelcome() {
+      if (dismissed) return;
+      dismissed = true;
+      clearTimeout(breathTimer);
+      clearInterval(noteRotation);
+      document.body.classList.remove('welcome-locked');
+      el.welcomeScreen.classList.add('is-leaving');
+      if (el.appShell) el.appShell.classList.add('app-entering');
+
+      // Gentle welcome shimmer shower using emoji rain
+      if (el.emojiRainLayer) {
+        const welcomePool = ['✨', '🪷', '🫧', '💜', '🌸', '😌'];
+        for (let i = 0; i < 22; i++) {
+          const drop = document.createElement('span');
+          drop.className = 'emoji-drop';
+          drop.textContent = welcomePool[Math.floor(Math.random() * welcomePool.length)];
+          drop.style.left = `${(2 + Math.random() * 94).toFixed(1)}vw`;
+          drop.style.fontSize = `${(1.2 + Math.random() * 0.8).toFixed(2)}rem`;
+          const dur = 1.8 + Math.random() * 0.9;
+          const del = Math.random() * 0.35;
+          drop.style.setProperty('--duration', `${dur.toFixed(2)}s`);
+          drop.style.setProperty('--delay', `${del.toFixed(2)}s`);
+          drop.style.setProperty('--drift', `${((Math.random() - 0.5) * 80).toFixed(1)}px`);
+          drop.style.setProperty('--rot-start', `${(-20 + Math.random() * 40).toFixed(1)}deg`);
+          drop.style.setProperty('--rot-end', `${(-35 + Math.random() * 70).toFixed(1)}deg`);
+          el.emojiRainLayer.appendChild(drop);
+          drop.addEventListener('animationend', () => drop.remove(), { once: true });
+          setTimeout(() => { if (drop.parentNode) drop.remove(); }, Math.ceil((dur + del) * 1000) + 120);
+        }
+      }
+
+      setTimeout(() => {
+        el.welcomeScreen.classList.add('is-gone');
+      }, 660);
+    }
+
+    if (el.enterInnerverseBtn) {
+      el.enterInnerverseBtn.addEventListener('click', dismissWelcome);
+    }
+    el.welcomeScreen.addEventListener('click', (e) => {
+      if (e.target === el.welcomeScreen || e.target.classList.contains('welcome-aurora')) {
+        dismissWelcome();
+      }
+    });
+    document.addEventListener('keydown', (e) => {
+      if (!dismissed && (e.key === 'Enter' || e.key === 'Escape')) {
+        dismissWelcome();
+      }
+    });
+  }
+
   updateClock();
   setInterval(updateClock, 15000);
   bindEvents();
   renderAll();
+  initWelcomeScreen();
 })();

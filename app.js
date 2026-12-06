@@ -1250,8 +1250,34 @@
     "You are allowed to move at a human pace. Even small, unhurried moments move you softly forward.",
     "Drop your shoulders, unclench your jaw, and begin fresh from right where you are. Today is yours to shape gently.",
     "Your energy is precious. Protect your peace, honor your body's rhythm, and be kind to yourself as you grow.",
-    "One calm block of focus at a time. You are doing better than you think, and you never have to rush your becoming."
+    "One calm block of focus at a time. You are doing better than you think, and you never have to rush your becoming.",
+    "Rest is not a reward you have to earn through exhaustion — it is the soil where your clarity and strength grow.",
+    "Nothing outside you deserves to steal your inner calm. Return to your breath whenever the day feels heavy.",
+    "Even on low-energy days, showing up for one small act of care counts as meaningful momentum.",
+    "Let go of yesterday's unfinished list. Right now, in this quiet minute, you only need to choose what feels kind and steady.",
+    "Growth happens in soft rhythms: a sip of water, a short stretch, a focused hour, and an unhurried evening.",
+    "Be as patient and encouraging with yourself today as you would be with someone you deeply care about.",
+    "You do not need everything figured out today. Clarity arrives step by step while you keep moving gently.",
+    "Slow mornings, warm meals, and peaceful pauses are part of a productive life, not interruptions to it.",
+    "Every effort you plant with care — even the quiet ones nobody else sees — is quietly shaping your future.",
+    "It is okay to pause, reset your pace, and start this hour anew without guilt or pressure.",
+    "Calmness is a superpower. Move steadily, breathe deeply, and trust that you are capable of handling what comes.",
+    "Nourish your mind with kind thoughts today; your nervous system is listening to how gently you speak to yourself.",
+    "Small routines done with care build extraordinary confidence over time. Keep it simple, soft, and steady.",
+    "May today bring you clear focus when you work, warmth when you eat, and deep peace when you finally rest."
   ];
+
+  function buildShuffledNoteDeck(excludeIndex) {
+    const indices = COMFORT_NOTES.map((_, i) => i);
+    for (let i = indices.length - 1; i > 0; i--) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [indices[i], indices[j]] = [indices[j], indices[i]];
+    }
+    if (typeof excludeIndex === 'number' && indices.length > 1 && indices[0] === excludeIndex) {
+      [indices[0], indices[indices.length - 1]] = [indices[indices.length - 1], indices[0]];
+    }
+    return indices;
+  }
 
   function initWelcomeScreen() {
     if (!el.welcomeScreen) return;
@@ -1274,20 +1300,48 @@
     if (el.welcomeGreeting) el.welcomeGreeting.textContent = timeGreeting;
     if (el.welcomeTitle) el.welcomeTitle.textContent = headline;
 
-    // Pick initial comforting note
-    let noteIdx = Math.floor(Math.random() * COMFORT_NOTES.length);
-    if (el.welcomeNoteText) {
-      el.welcomeNoteText.textContent = COMFORT_NOTES[noteIdx];
+    // Non-repeating shuffled note deck persisted across refreshes
+    const DECK_KEY = 'innerverse_note_deck_v1';
+    const LAST_KEY = 'innerverse_last_note_v1';
+    let lastIdx = null;
+    let deck = [];
+    try {
+      const savedLast = localStorage.getItem(LAST_KEY);
+      if (savedLast !== null) lastIdx = Number(savedLast);
+      const savedDeck = JSON.parse(localStorage.getItem(DECK_KEY) || '[]');
+      if (Array.isArray(savedDeck)) {
+        deck = savedDeck.filter((n) => Number.isInteger(n) && n >= 0 && n < COMFORT_NOTES.length);
+      }
+    } catch (_) {}
+
+    function drawNextNoteIndex() {
+      if (!deck.length) {
+        deck = buildShuffledNoteDeck(lastIdx);
+      }
+      const next = deck.shift();
+      lastIdx = next;
+      try {
+        localStorage.setItem(DECK_KEY, JSON.stringify(deck));
+        localStorage.setItem(LAST_KEY, String(lastIdx));
+      } catch (_) {}
+      return next;
     }
 
+    const initialIdx = drawNextNoteIndex();
+    if (el.welcomeNoteText) {
+      el.welcomeNoteText.textContent = COMFORT_NOTES[initialIdx];
+    }
+
+    let noteSwitchTimer = null;
     function showNextNote() {
       if (!el.welcomeNoteText) return;
-      noteIdx = (noteIdx + 1) % COMFORT_NOTES.length;
+      clearTimeout(noteSwitchTimer);
+      const nextIdx = drawNextNoteIndex();
       el.welcomeNoteText.classList.add('is-switching');
-      setTimeout(() => {
-        el.welcomeNoteText.textContent = COMFORT_NOTES[noteIdx];
+      noteSwitchTimer = setTimeout(() => {
+        el.welcomeNoteText.textContent = COMFORT_NOTES[nextIdx];
         el.welcomeNoteText.classList.remove('is-switching');
-      }, 240);
+      }, 220);
     }
 
     if (el.welcomeNextNote) {
@@ -1326,15 +1380,12 @@
     }
     updateBreathCue(0);
 
-    // Gentle auto-rotation of note every 9s while on welcome screen
-    const noteRotation = setInterval(showNextNote, 9000);
-
     let dismissed = false;
     function dismissWelcome() {
       if (dismissed) return;
       dismissed = true;
       clearTimeout(breathTimer);
-      clearInterval(noteRotation);
+      clearTimeout(noteSwitchTimer);
       document.body.classList.remove('welcome-locked');
       el.welcomeScreen.classList.add('is-leaving');
       if (el.appShell) el.appShell.classList.add('app-entering');

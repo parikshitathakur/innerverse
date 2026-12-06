@@ -218,6 +218,12 @@ html[data-theme="dark"] .blob {
   filter: drop-shadow(0 6px 14px var(--accent-glow));
 }
 
+.brand-logo svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
 .brand-title {
   margin: 0;
   font-family: var(--font-display);

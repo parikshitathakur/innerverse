@@ -14,7 +14,7 @@ A lavender-themed daily routine builder and rhythm studio built with vanilla HTM
 ## Files
 
 - `index.html` — App markup and layout
-- `styles.css` — Lavender theme styling and responsive layout
+- `style.css` — Lavender theme styling and responsive layout
 - `app.js` — Routine state, drag-and-drop/reordering, timer, anchors, and check-in logic
 
 ## Running Locally or on GitHub Pages

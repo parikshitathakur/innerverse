@@ -7,7 +7,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,400;9..144,500;9..144,600&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <!-- Ambient Background Blobs -->
@@ -349,7 +349,10 @@
           <div class="energy-row">
             <div class="energy-header">
               <label for="energy-slider">Energy Level</label>
-              <span id="energy-label" class="energy-value">3 / 5 &middot; Steady</span>
+              <span class="energy-value-wrap">
+                <span id="energy-emoji" class="energy-emoji" aria-hidden="true">😌</span>
+                <span id="energy-label" class="energy-value">3 / 5 &middot; Steady</span>
+              </span>
             </div>
             <input
               type="range"
@@ -460,6 +463,9 @@
 
   <!-- Toast Container -->
   <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Emoji Rain & Slider Animation Layer -->
+  <div id="emoji-rain-layer" class="emoji-rain-layer" aria-hidden="true"></div>
 
   <script src="app.js"></script>
 </body>

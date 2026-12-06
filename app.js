@@ -44,6 +44,26 @@
     },
   };
 
+  const MOOD_EMOJIS = {
+    Calm: ['😌', '🪷', '🫧', '🍃', '✨'],
+    Happy: ['😊', '🌸', '☀️', '💛', '✨'],
+    Energized: ['⚡', '🔥', '🚀', '✨', '💫'],
+    Focused: ['🎯', '🧠', '📘', '✨', '⚡'],
+    Cozy: ['☕', '🧸', '🕯️', '☁️', '💜'],
+    Grateful: ['🙏', '💖', '🌷', '✨', '🌟'],
+    Tired: ['😴', '💤', '🌙', '🛏️', '☁️'],
+    Anxious: ['😰', '💭', '🌊', '🫧', '🫂'],
+    Overwhelmed: ['😵‍💫', '🌧️', '💨', '🫂', '🪷'],
+  };
+
+  const ENERGY_EMOJIS = {
+    1: { main: '🪫', pool: ['🪫', '😴', '🌙', '💤', '☁️'] },
+    2: { main: '🥱', pool: ['🥱', '☕', '🌥️', '🪷', '💤'] },
+    3: { main: '😌', pool: ['😌', '✨', '🌤️', '🌿', '🫧'] },
+    4: { main: '💪', pool: ['💪', '⚡', '☀️', '🚀', '✨'] },
+    5: { main: '🔥', pool: ['🔥', '⚡', '🌟', '🚀', '💫'] },
+  };
+
   function uid() {
     return 't_' + Math.random().toString(36).slice(2, 9) + Date.now().toString(36).slice(-3);
   }
@@ -274,6 +294,7 @@
     feelingSummaryBadge: document.getElementById('feeling-summary-badge'),
     moodPills: document.getElementById('mood-pills'),
     energySlider: document.getElementById('energy-slider'),
+    energyEmoji: document.getElementById('energy-emoji'),
     energyLabel: document.getElementById('energy-label'),
     feelingGuidanceText: document.getElementById('feeling-guidance-text'),
     btnFeelingReset: document.getElementById('btn-feeling-reset'),
@@ -293,6 +314,7 @@
     editNotes: document.getElementById('edit-notes'),
     editDeleteBtn: document.getElementById('edit-delete-btn'),
     toastContainer: document.getElementById('toast-container'),
+    emojiRainLayer: document.getElementById('emoji-rain-layer'),
   };
 
   function showToast(message) {
@@ -428,6 +450,9 @@
 
     el.energySlider.value = String(energy);
     el.energyLabel.textContent = energyNames[energy] || energyNames[3];
+    if (el.energyEmoji) {
+      el.energyEmoji.textContent = (ENERGY_EMOJIS[energy] || ENERGY_EMOJIS[3]).main;
+    }
 
     const needsGentleness = energy <= 2 || feelings.some((f) => ['Tired', 'Anxious', 'Overwhelmed'].includes(f));
     if (needsGentleness) {
@@ -964,7 +989,103 @@
       showToast('Synced Sleep & Eat times into your routine');
     });
 
-    // How You're Feeling Today
+    // How You're Feeling Today — Emoji Rain & Energy Slider Animation
+    let lastEnergyRainAt = 0;
+    let lastEnergyRainLevel = null;
+
+    function trimEmojiLayer(maxNodes = 75) {
+      if (!el.emojiRainLayer) return;
+      while (el.emojiRainLayer.childElementCount > maxNodes) {
+        el.emojiRainLayer.removeChild(el.emojiRainLayer.firstElementChild);
+      }
+    }
+
+    function getSelectedMoodEmojiPool(feelings, prioritizedMood) {
+      const pool = [];
+      if (prioritizedMood && MOOD_EMOJIS[prioritizedMood]) {
+        pool.push(...MOOD_EMOJIS[prioritizedMood], ...MOOD_EMOJIS[prioritizedMood]);
+      }
+      if (Array.isArray(feelings)) {
+        feelings.forEach((m) => {
+          if (MOOD_EMOJIS[m]) pool.push(...MOOD_EMOJIS[m]);
+        });
+      }
+      return pool.length ? pool : ['😌', '✨', '🫧'];
+    }
+
+    function spawnEmojiRain(emojiPool, count = 24) {
+      if (!el.emojiRainLayer || !emojiPool || !emojiPool.length) return;
+      trimEmojiLayer(75);
+      for (let i = 0; i < count; i++) {
+        const drop = document.createElement('span');
+        drop.className = 'emoji-drop';
+        drop.textContent = emojiPool[Math.floor(Math.random() * emojiPool.length)];
+        const leftVw = 2 + Math.random() * 94;
+        const sizeRem = 1.25 + Math.random() * 0.95;
+        const duration = 1.7 + Math.random() * 1.15;
+        const delay = Math.random() * 0.42;
+        const drift = (Math.random() - 0.5) * 90;
+        const rotStart = -25 + Math.random() * 50;
+        const rotEnd = rotStart + (Math.random() - 0.5) * 90;
+
+        drop.style.left = `${leftVw}vw`;
+        drop.style.fontSize = `${sizeRem.toFixed(2)}rem`;
+        drop.style.setProperty('--duration', `${duration.toFixed(2)}s`);
+        drop.style.setProperty('--delay', `${delay.toFixed(2)}s`);
+        drop.style.setProperty('--drift', `${drift.toFixed(1)}px`);
+        drop.style.setProperty('--rot-start', `${rotStart.toFixed(1)}deg`);
+        drop.style.setProperty('--rot-end', `${rotEnd.toFixed(1)}deg`);
+
+        el.emojiRainLayer.appendChild(drop);
+        const cleanupMs = Math.ceil((duration + delay) * 1000) + 120;
+        drop.addEventListener('animationend', () => drop.remove(), { once: true });
+        setTimeout(() => { if (drop.parentNode) drop.remove(); }, cleanupMs);
+      }
+    }
+
+    function spawnSliderEmojiBurst(sliderEl, emojiPool, count = 7) {
+      if (!el.emojiRainLayer || !sliderEl || !emojiPool || !emojiPool.length) return;
+      trimEmojiLayer(75);
+      const rect = sliderEl.getBoundingClientRect();
+      const min = Number(sliderEl.min || 1);
+      const max = Number(sliderEl.max || 5);
+      const val = Number(sliderEl.value || 3);
+      const ratio = max > min ? (val - min) / (max - min) : 0.5;
+      const thumbPadding = 9;
+      const thumbX = rect.left + thumbPadding + ratio * Math.max(0, rect.width - thumbPadding * 2);
+      const thumbY = rect.top + rect.height / 2;
+
+      for (let i = 0; i < count; i++) {
+        const spark = document.createElement('span');
+        spark.className = 'emoji-burst';
+        spark.textContent = emojiPool[Math.floor(Math.random() * emojiPool.length)];
+        const dx = (Math.random() - 0.5) * 115;
+        const dy = -(42 + Math.random() * 72);
+        const rot = (Math.random() - 0.5) * 44;
+        const sizeRem = 1.05 + Math.random() * 0.55;
+        const duration = 0.78 + Math.random() * 0.34;
+
+        spark.style.left = `${thumbX.toFixed(1)}px`;
+        spark.style.top = `${thumbY.toFixed(1)}px`;
+        spark.style.fontSize = `${sizeRem.toFixed(2)}rem`;
+        spark.style.setProperty('--dx', `${dx.toFixed(1)}px`);
+        spark.style.setProperty('--dy', `${dy.toFixed(1)}px`);
+        spark.style.setProperty('--rot', `${rot.toFixed(1)}deg`);
+        spark.style.setProperty('--duration', `${duration.toFixed(2)}s`);
+
+        el.emojiRainLayer.appendChild(spark);
+        spark.addEventListener('animationend', () => spark.remove(), { once: true });
+        setTimeout(() => { if (spark.parentNode) spark.remove(); }, Math.ceil(duration * 1000) + 120);
+      }
+    }
+
+    function animateEnergyBadge() {
+      if (!el.energyEmoji) return;
+      el.energyEmoji.classList.remove('pop');
+      void el.energyEmoji.offsetWidth;
+      el.energyEmoji.classList.add('pop');
+    }
+
     el.moodPills.addEventListener('click', (e) => {
       const btn = e.target.closest('.mood-pill');
       if (!btn) return;
@@ -974,19 +1095,40 @@
       }
       const mood = btn.dataset.mood;
       const idx = dayData.feelings.indexOf(mood);
-      if (idx === -1) {
+      const isSelecting = idx === -1;
+      if (isSelecting) {
         dayData.feelings.push(mood);
       } else {
         dayData.feelings.splice(idx, 1);
       }
       saveState();
       renderFeelingSection();
+
+      if (isSelecting) {
+        spawnEmojiRain(getSelectedMoodEmojiPool(dayData.feelings, mood), 26);
+      } else if (dayData.feelings.length) {
+        spawnEmojiRain(getSelectedMoodEmojiPool(dayData.feelings), 12);
+      } else {
+        spawnEmojiRain(MOOD_EMOJIS[mood] || ['🫧', '🍃'], 8);
+      }
     });
 
     el.energySlider.addEventListener('input', () => {
-      getDayData().energy = Number(el.energySlider.value) || 3;
+      const energy = Number(el.energySlider.value) || 3;
+      getDayData().energy = energy;
       saveState();
       renderFeelingSection();
+      animateEnergyBadge();
+
+      const energyPool = (ENERGY_EMOJIS[energy] || ENERGY_EMOJIS[3]).pool;
+      spawnSliderEmojiBurst(el.energySlider, energyPool, 7);
+
+      const now = Date.now();
+      if (energy !== lastEnergyRainLevel || now - lastEnergyRainAt > 240) {
+        lastEnergyRainLevel = energy;
+        lastEnergyRainAt = now;
+        spawnEmojiRain(energyPool, 10);
+      }
     });
 
     el.btnFeelingReset.addEventListener('click', () => {
@@ -1021,6 +1163,8 @@
       dayData.feelingLogs.unshift(entry);
       saveState();
       renderFeelingSection();
+      const energyPool = (ENERGY_EMOJIS[entry.energy] || ENERGY_EMOJIS[3]).pool;
+      spawnEmojiRain([...getSelectedMoodEmojiPool(entry.feelings), ...energyPool], 28);
       showToast('Saved today’s feeling check-in');
     });
 

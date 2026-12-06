@@ -1311,6 +1311,29 @@ html[data-theme="dark"] .status-pill {
   margin-bottom: 6px;
 }
 
+.energy-value-wrap {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+
+.energy-emoji {
+  display: inline-block;
+  font-size: 1rem;
+  line-height: 1;
+  transform-origin: center;
+}
+
+.energy-emoji.pop {
+  animation: energyEmojiPop 0.42s cubic-bezier(0.22, 1.4, 0.36, 1);
+}
+
+@keyframes energyEmojiPop {
+  0% { transform: scale(0.75) rotate(-12deg); }
+  45% { transform: scale(1.45) rotate(10deg); }
+  100% { transform: scale(1) rotate(0deg); }
+}
+
 .energy-value {
   color: var(--accent-deep);
   font-weight: 700;
@@ -1549,6 +1572,68 @@ html[data-theme="dark"] .btn-danger-soft {
 @keyframes toastIn {
   from { opacity: 0; transform: translateY(10px); }
   to { opacity: 1; transform: translateY(0); }
+}
+
+/* Emoji Rain & Energy Slider Burst Layer */
+.emoji-rain-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.emoji-drop {
+  position: fixed;
+  top: -52px;
+  left: 0;
+  user-select: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 4px 10px rgba(34, 20, 74, 0.18));
+  animation: emojiRainFall var(--duration, 2.3s) cubic-bezier(0.32, 0.04, 0.56, 0.96) var(--delay, 0s) forwards;
+}
+
+@keyframes emojiRainFall {
+  0% {
+    opacity: 0;
+    transform: translate3d(0, 0, 0) rotate(var(--rot-start, -14deg)) scale(0.75);
+  }
+  12% {
+    opacity: 1;
+    transform: translate3d(calc(var(--drift, 18px) * 0.25), 14vh, 0) rotate(calc(var(--rot-start, -14deg) * 0.4)) scale(1);
+  }
+  78% {
+    opacity: 0.96;
+  }
+  100% {
+    opacity: 0;
+    transform: translate3d(var(--drift, 18px), calc(100vh + 70px), 0) rotate(var(--rot-end, 22deg)) scale(0.92);
+  }
+}
+
+.emoji-burst {
+  position: fixed;
+  left: 0;
+  top: 0;
+  user-select: none;
+  will-change: transform, opacity;
+  filter: drop-shadow(0 4px 8px rgba(34, 20, 74, 0.22));
+  animation: emojiFloatBurst var(--duration, 0.95s) cubic-bezier(0.18, 0.88, 0.32, 1) forwards;
+}
+
+@keyframes emojiFloatBurst {
+  0% {
+    opacity: 0;
+    transform: translate(-50%, -50%) scale(0.45) rotate(0deg);
+  }
+  20% {
+    opacity: 1;
+    transform: translate(calc(-50% + var(--dx, 0px) * 0.45), calc(-50% + var(--dy, -60px) * 0.5)) scale(1.22) rotate(calc(var(--rot, 16deg) * 0.5));
+  }
+  100% {
+    opacity: 0;
+    transform: translate(calc(-50% + var(--dx, 0px)), calc(-50% + var(--dy, -80px))) scale(0.85) rotate(var(--rot, 16deg));
+  }
 }
 
 /* Responsive */

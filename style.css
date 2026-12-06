@@ -1651,7 +1651,8 @@ body.welcome-locked {
   padding: 20px;
   background: var(--bg-base);
   background-image: var(--bg-gradient);
-  overflow: hidden;
+  overflow-x: hidden;
+  overflow-y: auto;
   transition: opacity 0.65s cubic-bezier(0.22, 1, 0.36, 1),
               transform 0.65s cubic-bezier(0.22, 1, 0.36, 1),
               filter 0.65s ease;
@@ -2011,6 +2012,7 @@ html[data-theme="dark"] .welcome-note-refresh {
   left: -120%;
   width: 70%;
   height: 100%;
+  pointer-events: none;
   background: linear-gradient(100deg, transparent, rgba(255, 255, 255, 0.36), transparent);
   animation: welcomeBtnShimmer 3.2s ease-in-out infinite;
 }
